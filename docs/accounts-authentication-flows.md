@@ -14,7 +14,7 @@ Phạm vi: nhánh `Thanh-Dan`, trạng thái mã nguồn tại ngày 24/12/2026.
 ```text
 Postman (HTTP Request)
     -> config/urls.py: api/auth/
-    -> accounts/urls.py: register/, login/, refresh/, profile/
+    -> apps/accounts/urls.py: register/, login/, refresh/, profile/
     -> DRF Authentication / Permission (tùy View)
     -> View -> Serializer / Django Authentication / Simple JWT
     -> Django ORM -> MySQL (users)
@@ -25,11 +25,11 @@ Postman (HTTP Request)
 | --- | --- |
 | [config/settings.py](../config/settings.py) | Cấu hình model tài khoản, MySQL, JWTAuthentication và thời hạn token. |
 | [config/urls.py](../config/urls.py) | Định tuyến gốc `/api/auth/`. |
-| [accounts/urls.py](../accounts/urls.py) | Ánh xạ từng endpoint đến View. |
-| [accounts/views.py](../accounts/views.py) | Hàm `register()`, `login()`, `profile()`; điều phối xử lý, trả HTTP response. |
-| [accounts/serializers.py](../accounts/serializers.py) | Kiểm tra input, gọi manager hoặc xác thực, chuyển model thành output. |
-| [accounts/models.py](../accounts/models.py) | User Django, UserManager, ánh xạ database và chuyển đổi sang domain user. |
-| [accounts/user.py](../accounts/user.py) | AbcUser, User, Customer, Admin, UserRole và hành vi phân quyền nghiệp vụ. |
+| [apps/accounts/urls.py](../apps/accounts/urls.py) | Ánh xạ từng endpoint đến View. |
+| [apps/accounts/views.py](../apps/accounts/views.py) | Hàm `register()`, `login()`, `profile()`; điều phối xử lý, trả HTTP response. |
+| [apps/accounts/serializers.py](../apps/accounts/serializers.py) | Kiểm tra input, gọi manager hoặc xác thực, chuyển model thành output. |
+| [apps/accounts/models.py](../apps/accounts/models.py) | User Django, UserManager, ánh xạ database và chuyển đổi sang domain user. |
+| [apps/accounts/user.py](../apps/accounts/user.py) | AbcUser, User, Customer, Admin, UserRole và hành vi phân quyền nghiệp vụ. |
 | [database/handicraft.sql](../database/handicraft.sql) | Schema MySQL ban đầu, trong đó có bảng users. |
 
 ## 2. Model, database và cơ chế kết nối Django
@@ -38,7 +38,7 @@ Postman (HTTP Request)
 AUTH_USER_MODEL = "accounts.User"
 ```
 
-Khi Django gọi `get_user_model()`, nó nhận lớp `accounts.models.User`, không phải `User` nghiệp vụ trong `user.py`.
+Khi Django gọi `get_user_model()`, nó nhận lớp `apps.accounts.models.User`, không phải `User` nghiệp vụ trong `user.py`.
 
 ```python
 class UserManager(BaseUserManager):
@@ -119,7 +119,7 @@ ID do database cấp, không nhất thiết bằng 6. Không trả mật khẩu 
 ### 4.2. Luồng gọi phương thức
 
 ```text
-accounts/views.py: register(request)
+apps/accounts/views.py: register(request)
     -> RegisterSerializer(data=request.data)
     -> serializer.is_valid()
          -> kiểm tra từng field (required, blank, format, length)
@@ -185,7 +185,7 @@ Thành công HTTP 200:
 ### 5.2. Luồng gọi phương thức
 
 ```text
-accounts/views.py: login(request)
+apps/accounts/views.py: login(request)
     -> LoginSerializer(data=request.data, context={"request": request})
     -> serializer.is_valid()
          -> kiểm tra email/password
@@ -247,7 +247,7 @@ Hai loại token đều là JWT được ký, chứa thông tin như `token_type
 
 ### 6.2. API refresh
 
-Trong `accounts/urls.py`:
+Trong `apps/accounts/urls.py`:
 
 ```python
 path("refresh/", TokenRefreshView.as_view(), name="refresh")
@@ -298,7 +298,7 @@ def profile(request):
 
 ```text
 Postman: Authorization: Bearer <access_token>
-    -> config/urls.py -> accounts/urls.py
+    -> config/urls.py -> apps/accounts/urls.py
     -> DRF perform_authentication()
        -> JWTAuthentication.authenticate(request)
           -> get_header()/get_raw_token()
@@ -404,7 +404,7 @@ Tương tự tạo `CanUpdateOrderStatus`. Cần dùng role từ User đã đư�
 ### 10.4. Thứ tự triển khai tiếp theo
 
 1. Xác minh tài khoản ADMIN đã có, hoặc tạo tài khoản thử nghiệm bằng cơ chế nội bộ an toàn.
-2. Xây dựng `accounts/permissions.py` và kết nối `to_domain_user()` với quyền nghiệp vụ; kiểm thử Anonymous (401), Customer bị từ chối (403), Admin được phép (thành công) trên endpoint được bảo vệ hợp lệ.
+2. Xây dựng `apps/accounts/permissions.py` và kết nối `to_domain_user()` với quyền nghiệp vụ; kiểm thử Anonymous (401), Customer bị từ chối (403), Admin được phép (thành công) trên endpoint được bảo vệ hợp lệ.
 3. Thống nhất Catalog với thành viên 2 để dùng cùng model Product, StockItem, role và schema MySQL; không import nhầm app label/định nghĩa role từ nhánh Phat-Dat.
 4. Triển khai Cart với quyền truy cập và kiểm tra chủ sở hữu; sau đó tích hợp Orders.
 5. Bổ sung test tự động, cập nhật profile, đổi mật khẩu, logout/thu hồi token theo phạm vi đồ án. Xác thực email, quên mật khẩu và Django Admin site là các phần có thể cân nhắc sau.

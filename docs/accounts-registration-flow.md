@@ -32,13 +32,13 @@ API chỉ tiếp nhận họ tên, email và mật khẩu để tạo tài kho�
 Postman: POST /api/auth/register/
     |
     v
-config/urls.py: include("accounts.urls")
+config/urls.py: include("apps.accounts.urls")
     |
     v
-accounts/urls.py: views.register
+apps/accounts/urls.py: views.register
     |
     v
-accounts/views.py: register(request)
+apps/accounts/views.py: register(request)
     |
     v
 RegisterSerializer(data=request.data)
@@ -80,15 +80,15 @@ Response 201 Created -> Postman
 
 | Thứ tự | File | Hàm/lớp | Công việc |
 | --- | --- | --- | --- |
-| 1 | [config/urls.py](../config/urls.py) | `include("accounts.urls")` | Chuyển URL bắt đầu bằng `api/auth/` sang app accounts. |
-| 2 | [accounts/urls.py](../accounts/urls.py) | `path("register/", views.register)` | Ánh xạ phần URL còn lại đến hàm đăng ký. |
-| 3 | [accounts/views.py](../accounts/views.py) | `register(request)` | Nhận request, gọi Serializer, xử lý kết quả và trả response. |
-| 4 | [accounts/serializers.py](../accounts/serializers.py) | `RegisterSerializer` | Kiểm tra input, gọi manager để tạo tài khoản. |
-| 5 | [accounts/models.py](../accounts/models.py) | `UserManager.create_user()` | Dùng lớp nghiệp vụ, tạo model, băm mật khẩu và lưu MySQL. |
-| 6 | [accounts/user.py](../accounts/user.py) | `Customer` | Biểu diễn khách hàng bằng Python thuần và cung cấp vai trò CUSTOMER. |
-| 7 | [accounts/models.py](../accounts/models.py) | `User(AbstractBaseUser)` | Ánh xạ model Django vào bảng users. |
-| 8 | [accounts/serializers.py](../accounts/serializers.py) | `UserSerializer` | Chọn các trường an toàn để trả về client. |
-| 9 | [accounts/views.py](../accounts/views.py) | `Response(...)` | Trả dữ liệu và mã trạng thái HTTP cho Postman. |
+| 1 | [config/urls.py](../config/urls.py) | `include("apps.accounts.urls")` | Chuyển URL bắt đầu bằng `api/auth/` sang app accounts. |
+| 2 | [apps/accounts/urls.py](../apps/accounts/urls.py) | `path("register/", views.register)` | Ánh xạ phần URL còn lại đến hàm đăng ký. |
+| 3 | [apps/accounts/views.py](../apps/accounts/views.py) | `register(request)` | Nhận request, gọi Serializer, xử lý kết quả và trả response. |
+| 4 | [apps/accounts/serializers.py](../apps/accounts/serializers.py) | `RegisterSerializer` | Kiểm tra input, gọi manager để tạo tài khoản. |
+| 5 | [apps/accounts/models.py](../apps/accounts/models.py) | `UserManager.create_user()` | Dùng lớp nghiệp vụ, tạo model, băm mật khẩu và lưu MySQL. |
+| 6 | [apps/accounts/user.py](../apps/accounts/user.py) | `Customer` | Biểu diễn khách hàng bằng Python thuần và cung cấp vai trò CUSTOMER. |
+| 7 | [apps/accounts/models.py](../apps/accounts/models.py) | `User(AbstractBaseUser)` | Ánh xạ model Django vào bảng users. |
+| 8 | [apps/accounts/serializers.py](../apps/accounts/serializers.py) | `UserSerializer` | Chọn các trường an toàn để trả về client. |
+| 9 | [apps/accounts/views.py](../apps/accounts/views.py) | `Response(...)` | Trả dữ liệu và mã trạng thái HTTP cho Postman. |
 
 ## 4. Luồng xử lý chi tiết
 

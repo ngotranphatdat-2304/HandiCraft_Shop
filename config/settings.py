@@ -37,6 +37,7 @@ ALLOWED_HOSTS = []
 
 # Application definition
 AUTH_USER_MODEL = "accounts.User"
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -48,8 +49,8 @@ INSTALLED_APPS = [
 
     "rest_framework",
 
-    "accounts.apps.AccountsConfig",
-    "catalog.apps.CatalogConfig",
+    "apps.accounts.apps.AccountsConfig",
+    "apps.catalog.apps.CatalogConfig",
 ]
 
 MIDDLEWARE = [

@@ -28,8 +28,8 @@ Trong thiết kế checkout, `orders` điều phối việc tạo đơn, ghi l�
 
 | File | Đối tượng | Công việc |
 | --- | --- | --- |
-| [accounts/user.py](../accounts/user.py) | `AbcUser`, `User`, `Customer`, `Admin`, `UserRole` | Biểu diễn tài khoản bằng Python thuần. Xử lý họ tên và email trống, xác định vai trò và quyền nghiệp vụ. |
-| [accounts/models.py](../accounts/models.py) | `User` kế thừa `AbstractBaseUser`, `UserManager` kế thừa `BaseUserManager` | Ánh xạ bảng `users`, truy vấn, băm mật khẩu và lưu bản ghi qua Django ORM. |
+| [apps/accounts/user.py](../apps/accounts/user.py) | `AbcUser`, `User`, `Customer`, `Admin`, `UserRole` | Biểu diễn tài khoản bằng Python thuần. Xử lý họ tên và email trống, xác định vai trò và quyền nghiệp vụ. |
+| [apps/accounts/models.py](../apps/accounts/models.py) | `User` kế thừa `AbstractBaseUser`, `UserManager` kế thừa `BaseUserManager` | Ánh xạ bảng `users`, truy vấn, băm mật khẩu và lưu bản ghi qua Django ORM. |
 | Serializer và lớp phân quyền DRF khi triển khai API | Dữ liệu đầu vào, đầu ra và quyền của từng endpoint | Kiểm tra định dạng email, chính sách mật khẩu và điều kiện truy cập. Áp dụng quy tắc vai trò dựa trên tài khoản đã xác thực. |
 
 Hai lớp `User` nằm ở hai module. Trong `models.py`, `from .user import User as DomainUser` đặt bí danh cho lớp Python thuần để dùng làm kiểu trả về của `to_domain_user()`.
@@ -60,7 +60,7 @@ Một phương thức có `@property` được truy cập bằng cú pháp thu�
 Giả sử tham số `role` là chuỗi `"ADMIN"`. `UserRole(role)` lấy thành viên enum `UserRole.ADMIN`. Từ điển `user_classes` dùng thành viên đó làm khóa và trả về lớp `Admin`. Dòng kế tiếp gọi lớp vừa chọn để tạo đối tượng. Nếu vai trò là `"admin"` hoặc một giá trị ngoài enum, `UserRole(role)` báo `ValueError`.
 
 ```python
-from accounts.user import user_from_role
+from apps.accounts.user import user_from_role
 
 user = user_from_role(
     full_name="Nguyễn Thị Lan",
@@ -123,16 +123,16 @@ Chuỗi kế thừa của manager gồm `UserManager` → `BaseUserManager` → 
 
 1. `get_user_model()` lấy **lớp** model đang được Django Auth dùng, theo `AUTH_USER_MODEL`.
 2. `User.objects.get(email=...)` truy vấn MySQL và trả một **đối tượng** của lớp đó. Dữ liệu không khớp báo `DoesNotExist`. Nhiều dòng khớp báo `MultipleObjectsReturned`. Gọi `get()` trống yêu cầu cả truy vấn chỉ có đúng một kết quả.
-3. `user_record.to_domain_user()` gọi phương thức có trên lớp `accounts.models.User`. Nó lấy họ tên, email và vai trò đã đọc rồi gọi `user_from_role()`.
+3. `user_record.to_domain_user()` gọi phương thức có trên lớp `apps.accounts.models.User`. Nó lấy họ tên, email và vai trò đã đọc rồi gọi `user_from_role()`.
 4. Đối tượng `Customer` hoặc `Admin` trả về dùng để kiểm tra quyền. Bước chuyển đổi thực hiện trong bộ nhớ.
 
 ### Có thể thêm tài khoản bằng Django Admin không?
 
-Django Admin có thể dựng form từ các trường model sau khi model và cấu hình admin được đăng ký. Các trường trên form còn phụ thuộc cấu hình form và quyền của người đăng nhập. Trong Handicraft hiện có route `/admin/`, file `accounts/admin.py` chưa đăng ký model, và model đặt `is_staff = False`. Vai trò nghiệp vụ `ADMIN` được dùng cho quyền API. Để thêm tài khoản qua Django Admin, cần cấu hình quyền staff, đăng ký model và dùng form tạo tài khoản gọi `set_password()` khi lưu. [Tài liệu Django Admin](https://docs.djangoproject.com/en/5.2/ref/contrib/admin/)
+Django Admin có thể dựng form từ các trường model sau khi model và cấu hình admin được đăng ký. Các trường trên form còn phụ thuộc cấu hình form và quyền của người đăng nhập. Trong Handicraft hiện có route `/admin/`, file `apps/accounts/admin.py` chưa đăng ký model, và model đặt `is_staff = False`. Vai trò nghiệp vụ `ADMIN` được dùng cho quyền API. Để thêm tài khoản qua Django Admin, cần cấu hình quyền staff, đăng ký model và dùng form tạo tài khoản gọi `set_password()` khi lưu. [Tài liệu Django Admin](https://docs.djangoproject.com/en/5.2/ref/contrib/admin/)
 
 ## 5. Trạng thái và cách kiểm thử
 
-Code `user.py` và `models.py` đã có theo thiết kế. Khi kiểm tra cấu hình hiện tại, `django-admin check` báo thành công và `get_user_model()` trả `auth.User` với bảng `auth_user`. Để Django Auth dùng model mới, thêm `"accounts.apps.AccountsConfig",` vào `INSTALLED_APPS` trong [config/settings.py](../config/settings.py), rồi thêm dòng sau bên ngoài danh sách.
+Code `user.py` và `models.py` đã có theo thiết kế. Khi kiểm tra cấu hình hiện tại, `django-admin check` báo thành công và `get_user_model()` trả `auth.User` với bảng `auth_user`. Để Django Auth dùng model mới, thêm `"apps.accounts.apps.AccountsConfig",` vào `INSTALLED_APPS` trong [config/settings.py](../config/settings.py), rồi thêm dòng sau bên ngoài danh sách.
 
 ```python
 AUTH_USER_MODEL = "accounts.User"

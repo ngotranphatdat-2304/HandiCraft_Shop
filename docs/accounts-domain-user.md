@@ -1,6 +1,6 @@
 # Vai trò của `user.py` và Django User Model
 
-Tài liệu giải thích thiết kế tài khoản trên nhánh `Thanh-Dan` của dự án Handicraft, đặc biệt là lý do tồn tại hai lớp `User` trong [user.py](../accounts/user.py) và [models.py](../accounts/models.py).
+Tài liệu giải thích thiết kế tài khoản trên nhánh `Thanh-Dan` của dự án Handicraft, đặc biệt là lý do tồn tại hai lớp `User` trong [user.py](../apps/accounts/user.py) và [models.py](../apps/accounts/models.py).
 
 ## 1. Nếu Django Model tạo được User thì tại sao cần `user.py`?
 
