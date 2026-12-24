@@ -2,6 +2,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from rest_framework import serializers
+from django.contrib.auth import authenticate
 
 from .models import User
 
@@ -99,3 +100,39 @@ class RegisterSerializer(serializers.Serializer):
             raise
 
         return user_record
+
+
+class LoginSerializer(serializers.Serializer):
+
+    email = serializers.EmailField(
+        max_length=254,
+        required=True,
+        allow_blank=False,
+    )
+
+    password = serializers.CharField(
+        required=True,
+        allow_blank=False,
+        trim_whitespace=False,
+        write_only=True,
+    )
+
+    def validate(self, attrs):
+        email = attrs["email"]
+        password = attrs["password"]
+
+        user_record = authenticate(
+            request=self.context.get("request"),
+            username=email,
+            password=password,
+        )
+
+        if user_record is None:
+            raise serializers.ValidationError(
+                "Email hoặc mật khẩu không chính xác."
+            )
+
+        attrs["user"] = user_record
+
+        return attrs
+
