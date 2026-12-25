@@ -17,6 +17,9 @@ class AbcUser(ABC):
     @abstractmethod
     def can_update_order_status(self) -> bool:
         pass
+    @abstractmethod
+    def can_manage_cart(self) -> bool:
+        pass
 
 class User(AbcUser):
     def __init__(self, full_name: str, email: str):
@@ -47,6 +50,8 @@ class Customer(User):
         return False
     def can_update_order_status(self) -> bool:
         return False
+    def can_manage_cart(self) -> bool:
+        return True
 
 
 class Admin(User):
@@ -57,6 +62,8 @@ class Admin(User):
         return True
     def can_update_order_status(self) -> bool:
         return True
+    def can_manage_cart(self) -> bool:
+        return False   
 
 
 def user_from_role(*, full_name: str, email: str, role: str) -> User:
