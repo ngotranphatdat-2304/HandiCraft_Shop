@@ -52,6 +52,11 @@ class RegisterSerializer(serializers.Serializer):
         return normalized_email
 
     def validate(self, attrs):
+        if "role" in self.initial_data:
+            raise serializers.ValidationError({
+                "role": "You cannot specify a role during registration."
+            })
+        
         full_name = attrs["full_name"]
         email = attrs["email"]
         password = attrs["password"]

@@ -6,11 +6,11 @@ from apps.catalog.models import Product
 
 class Order(models.Model):
     class Status(models.TextChoices):
-        PENDING = 'PENDING', 'Chờ xác nhận'
-        CONFIRMED = 'CONFIRMED', 'Đã xác nhận'
-        SHIPPING = 'SHIPPING', 'Đang giao'
-        COMPLETED = 'COMPLETED', 'Hoàn thành'
-        CANCELLED = 'CANCELLED', 'Đã hủy'
+        PENDING = 'PENDING', 'Pending confirmation'
+        CONFIRMED = 'CONFIRMED', 'Confirmed'
+        SHIPPING = 'SHIPPING', 'Shipping'
+        COMPLETED = 'COMPLETED', 'Completed'
+        CANCELLED = 'CANCELLED', 'Cancelled'
 
     id = models.BigAutoField(primary_key=True)
     user = models.ForeignKey(
@@ -32,9 +32,9 @@ class Order(models.Model):
 
 class OrderItem(models.Model):
     class ProductionStatus(models.TextChoices):
-        PENDING = 'PENDING', 'Chờ làm'
-        IN_PROGRESS = 'IN_PROGRESS', 'Đang làm'
-        FINISHED = 'FINISHED', 'Hoàn tất'
+        PENDING = 'PENDING', 'Pending production'
+        IN_PROGRESS = 'IN_PROGRESS', 'In progress'
+        FINISHED = 'FINISHED', 'Finished'
 
     id = models.BigAutoField(primary_key=True)
     order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='items')

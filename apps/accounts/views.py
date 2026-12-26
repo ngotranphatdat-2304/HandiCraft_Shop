@@ -26,7 +26,7 @@ def register(request):
     user_serializer = UserSerializer(user_record)
 
     response_data = {
-        "message": "Đăng ký tài khoản thành công.",
+        "message": "Account registered successfully.",
         "user": user_serializer.data,
     }
 
@@ -58,7 +58,7 @@ def login(request):
     user_serializer = UserSerializer(user_record)
 
     response_data = {
-        "message": "Đăng nhập thành công.",
+        "message": "Login successful.",
         "access": str(access_token),
         "refresh": str(refresh_token),
         "user": user_serializer.data,

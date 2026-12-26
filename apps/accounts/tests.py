@@ -132,9 +132,10 @@ class AccountsTests(APITestCase):
 
         response = self.client.post("/api/auth/register/", data, format="json")
 
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.data["user"]["role"], "CUSTOMER")
-        self.assertEqual(User.objects.get(email=data["email"]).role, "CUSTOMER")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("role", response.data)
+        self.assertEqual(str(response.data["role"][0]), "You cannot specify a role during registration.")
+        self.assertFalse(User.objects.filter(email=data["email"]).exists())
 
     def test_login_and_profile(self):
         user = self.create_customer()

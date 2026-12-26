@@ -62,8 +62,8 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser):
 
     class Role(models.TextChoices):
-        CUSTOMER = UserRole.CUSTOMER.value, "Khách hàng"
-        ADMIN = UserRole.ADMIN.value, "Quản trị viên"
+        CUSTOMER = UserRole.CUSTOMER.value, "Customer"
+        ADMIN = UserRole.ADMIN.value, "Administrator"
 
     id = models.BigAutoField(primary_key=True)
     full_name = models.CharField(max_length=255)
