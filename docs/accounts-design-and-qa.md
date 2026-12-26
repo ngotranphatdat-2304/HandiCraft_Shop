@@ -22,7 +22,7 @@ Trong thiết kế checkout, `orders` điều phối việc tạo đơn, ghi l�
 | Dấu `.` trong `django-admin startproject config .` có tác dụng gì? | Django tạo `manage.py` ở thư mục hiện tại và tạo package `config` bên cạnh. |
 | `startapp` tạo nhiều file để làm gì? | Mỗi app có bộ khung chung như `apps.py`, `models.py`, `views.py`, `admin.py`, `tests.py` và `migrations/`. Chia app theo nghiệp vụ giúp tìm code dễ hơn. |
 | Các file trong `config` phụ trách gì? | `settings.py` giữ cấu hình, `urls.py` định tuyến, `wsgi.py` và `asgi.py` cung cấp điểm vào cho máy chủ WSGI và ASGI. `__init__.py` đánh dấu package Python. |
-| `ENGINE` và `NAME` trong `DATABASES` có ý nghĩa gì? | `ENGINE` chọn backend `django.db.backends.mysql`. `NAME` chọn database `handmade_shop`. Driver `mysqlclient` kết nối Django với MySQL. |
+| `ENGINE` và `NAME` trong `DATABASES` có ý nghĩa gì? | `ENGINE` chọn backend `django.db.backends.mysql`. `NAME` chọn database `handicraft`. Driver `mysqlclient` kết nối Django với MySQL. |
 
 ## 2. Thiết kế tài khoản ở hai lớp
 
@@ -116,7 +116,7 @@ Chuỗi kế thừa của manager gồm `UserManager` → `BaseUserManager` → 
 3. Gọi `normalize_email(customer.email)` để chuyển tên miền về chữ thường. Ví dụ, `An@EXAMPLE.COM` thành `An@example.com`. Phần trước dấu `@` giữ nguyên.
 4. Tạo đối tượng Django bằng `self.model(...)`. `customer.role` là thành viên enum `UserRole.CUSTOMER`, còn `customer.role.value` là chuỗi `"CUSTOMER"` dùng để lưu.
 5. Gọi `set_password(password)` để băm mật khẩu vào trường `password` trong bộ nhớ.
-6. Gọi `user_record.save(using=self._db)`. Với bản ghi mới chưa có `id`, Django thực hiện `INSERT` vào `handmade_shop.users` và điền lại `id` khi lưu thành công. Giá trị mật khẩu đã băm được ghi vào cột `password_hash`.
+6. Gọi `user_record.save(using=self._db)`. Với bản ghi mới chưa có `id`, Django thực hiện `INSERT` vào `handicraft.users` và điền lại `id` khi lưu thành công. Giá trị mật khẩu đã băm được ghi vào cột `password_hash`.
 7. Trả về đối tượng model Django vừa lưu.
 
 ### Đọc bản ghi và dùng hành vi nghiệp vụ

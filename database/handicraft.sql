@@ -1,9 +1,12 @@
--- MySQL 8.4 | Monetary values are whole Vietnamese dong (VND).
-CREATE DATABASE IF NOT EXISTS handmade_shop
+-- MySQL 8.0/8.4 | Monetary values are whole Vietnamese dong (VND).
+-- Fresh installation: run once to create the handicraft schema and its 8 tables.
+-- Existing databases are not renamed or dropped. No data is copied from them.
+CREATE DATABASE IF NOT EXISTS handicraft
     CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_ci;
-USE handmade_shop;
+USE handicraft;
+SET NAMES utf8mb4;
 
-CREATE TABLE users (
+CREATE TABLE handicraft.users (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     full_name VARCHAR(255) NOT NULL CHECK (CHAR_LENGTH(TRIM(full_name)) > 0),
     email VARCHAR(254) COLLATE utf8mb4_0900_as_ci NOT NULL UNIQUE
@@ -13,13 +16,13 @@ CREATE TABLE users (
         CHECK (role IN ('CUSTOMER', 'ADMIN'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE categories (
+CREATE TABLE handicraft.categories (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL UNIQUE CHECK (CHAR_LENGTH(TRIM(name)) > 0),
     description TEXT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE products (
+CREATE TABLE handicraft.products (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     category_id BIGINT UNSIGNED NOT NULL,
     name VARCHAR(255) NOT NULL CHECK (CHAR_LENGTH(TRIM(name)) > 0),
@@ -34,23 +37,23 @@ CREATE TABLE products (
         OR (fulfillment_type = 'MADE_TO_ORDER' AND lead_time_days IS NOT NULL AND lead_time_days > 0)
     ),
     INDEX idx_products_category (category_id),
-    CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE RESTRICT
+    CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES handicraft.categories(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE stock_items (
+CREATE TABLE handicraft.stock_items (
     product_id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
     quantity_available BIGINT NOT NULL DEFAULT 0 CHECK (quantity_available >= 0),
-    CONSTRAINT fk_stock_items_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+    CONSTRAINT fk_stock_items_product FOREIGN KEY (product_id) REFERENCES handicraft.products(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE carts (
+CREATE TABLE handicraft.carts (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     user_id BIGINT UNSIGNED NOT NULL UNIQUE,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_carts_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    CONSTRAINT fk_carts_user FOREIGN KEY (user_id) REFERENCES handicraft.users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE cart_items (
+CREATE TABLE handicraft.cart_items (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     cart_id BIGINT UNSIGNED NOT NULL,
     product_id BIGINT UNSIGNED NOT NULL,
@@ -58,11 +61,11 @@ CREATE TABLE cart_items (
     customization_text TEXT CHECK (customization_text IS NULL OR CHAR_LENGTH(TRIM(customization_text)) > 0),
     INDEX idx_cart_items_cart (cart_id),
     INDEX idx_cart_items_product (product_id),
-    CONSTRAINT fk_cart_items_cart FOREIGN KEY (cart_id) REFERENCES carts(id) ON DELETE CASCADE,
-    CONSTRAINT fk_cart_items_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
+    CONSTRAINT fk_cart_items_cart FOREIGN KEY (cart_id) REFERENCES handicraft.carts(id) ON DELETE CASCADE,
+    CONSTRAINT fk_cart_items_product FOREIGN KEY (product_id) REFERENCES handicraft.products(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE orders (
+CREATE TABLE handicraft.orders (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     user_id BIGINT UNSIGNED NOT NULL,
     status VARCHAR(12) COLLATE utf8mb4_0900_bin NOT NULL DEFAULT 'PENDING'
@@ -73,10 +76,10 @@ CREATE TABLE orders (
     total_amount BIGINT NOT NULL CHECK (total_amount >= 0),
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_orders_user_created (user_id, created_at),
-    CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+    CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES handicraft.users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
-CREATE TABLE order_items (
+CREATE TABLE handicraft.order_items (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     order_id BIGINT UNSIGNED NOT NULL,
     product_id BIGINT UNSIGNED NOT NULL,
@@ -98,8 +101,8 @@ CREATE TABLE order_items (
     ),
     INDEX idx_order_items_order (order_id),
     INDEX idx_order_items_product (product_id),
-    CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
-    CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
+    CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES handicraft.orders(id) ON DELETE CASCADE,
+    CONSTRAINT fk_order_items_product FOREIGN KEY (product_id) REFERENCES handicraft.products(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_as_ci;
 
 -- Python sets carts.updated_at when a cart changes and coordinates checkout

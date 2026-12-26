@@ -1,6 +1,6 @@
 # Cơ sở dữ liệu Handmade Shop và kịch bản kiểm thử
 
-Database `handmade_shop` gồm 8 bảng MySQL dùng để quản lý tài khoản, danh mục, sản phẩm, tồn kho, giỏ hàng và đơn hàng. Các cột tiền lưu số nguyên, đơn vị là đồng Việt Nam (VND).
+Database `handicraft` gồm 8 bảng MySQL dùng để quản lý tài khoản, danh mục, sản phẩm, tồn kho, giỏ hàng và đơn hàng. Các cột tiền lưu số nguyên, đơn vị là đồng Việt Nam (VND).
 
 - [handicraft.sql](../database/handicraft.sql) tạo database, các bảng và ràng buộc.
 - [AddData.sql](../database/AddData.sql) nạp dữ liệu mẫu để thao tác trên Postman và đối chiếu trong HeidiSQL.
@@ -93,7 +93,7 @@ Gọi API theo các route đã triển khai. Với các ca checkout, điền tê
 Chạy trước và sau khi gọi API để so sánh tồn kho, giỏ hàng và chi tiết đơn.
 
 ```sql
-USE handmade_shop;
+USE handicraft;
 
 SELECT p.id, p.name, p.fulfillment_type, p.is_active, s.quantity_available
 FROM products AS p

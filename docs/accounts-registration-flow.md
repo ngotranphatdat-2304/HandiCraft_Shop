@@ -12,7 +12,7 @@ Thiết kế lớp tài khoản và các câu hỏi OOP xem thêm tại [account
 | URL cục bộ | `http://127.0.0.1:8000/api/auth/register/` |
 | Content-Type | `application/json` |
 | Quyền truy cập | Công khai (`AllowAny`), không cần đăng nhập |
-| Bảng dữ liệu | `handmade_shop.users` |
+| Bảng dữ liệu | `handicraft.users` |
 
 Ví dụ request body trong Postman (dùng tài khoản thử nghiệm):
 
@@ -64,7 +64,7 @@ UserManager.create_user()
     +-- user_record.save()
     |
     v
-MySQL: handmade_shop.users
+MySQL: handicraft.users
     |
     v
 Đối tượng User Django được trả về

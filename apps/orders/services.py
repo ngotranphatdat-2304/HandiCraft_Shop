@@ -36,8 +36,18 @@ def checkout_from_cart(*, user, recipient_name, recipient_phone, shipping_addres
         if not product.is_active:
             raise ValidationError({'detail': f'Sản phẩm "{product.name}" hiện đã ngừng bán.'})
 
+        if item.quantity <= 0:
+            raise ValidationError({'detail': f'Số lượng sản phẩm "{product.name}" không hợp lệ.'})
+
         if product.fulfillment_type == Product.FulfillmentType.IN_STOCK:
+            if item.customization_text is not None:
+                raise ValidationError({'detail': f'Sản phẩm "{product.name}" có sẵn không hỗ trợ tùy chỉnh.'})
             stock_deductions[product.id] = stock_deductions.get(product.id, 0) + item.quantity
+        elif product.fulfillment_type == Product.FulfillmentType.MADE_TO_ORDER:
+            if not item.customization_text or not item.customization_text.strip():
+                raise ValidationError({'detail': f'Vui lòng cung cấp nội dung tùy chỉnh cho sản phẩm "{product.name}".'})
+        else:
+            raise ValidationError({'detail': f'Loại sản phẩm "{product.name}" không hợp lệ.'})
 
     for product_id, total_qty in stock_deductions.items():
         stock = locked_stocks.get(product_id)
@@ -105,10 +115,10 @@ def cancel_order(*, order):
 
     if order.status != Order.Status.PENDING:
         raise ValidationError({
-            'detail': 'Chỉ có thể hủy đơn hàng khi đang ở trạng thái chờ xác nhận (pending).'
+            'detail': 'Chỉ có thể hủy đơn hàng khi đang ở trạng thái chờ xác nhận (PENDING).'
         })
 
-    # Hoàn lại tồn kho cho các món in_stock
+    # Hoàn lại tồn kho cho các món IN_STOCK
     for item in order.items.all():
         if item.fulfillment_type == Product.FulfillmentType.IN_STOCK and item.product_id:
             StockItem.objects.filter(product_id=item.product_id).update(

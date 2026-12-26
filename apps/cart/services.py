@@ -38,13 +38,13 @@ class CartService:
             )
 
         # 3. Kiểm tra loại sản phẩm
-        fulfillment_type = product.fulfillment_type.upper()
-        if fulfillment_type == "IN_STOCK":
+        fulfillment_type = product.fulfillment_type
+        if fulfillment_type == Product.FulfillmentType.IN_STOCK:
             if customization_text is not None:
                 raise CartServiceError(
                     "Sản phẩm có sẵn không hỗ trợ tùy chỉnh."
                 )
-        elif fulfillment_type == "MADE_TO_ORDER":
+        elif fulfillment_type == Product.FulfillmentType.MADE_TO_ORDER:
             if not customization_text:
                 raise CartServiceError(
                     "Vui lòng cung cấp nội dung tùy chỉnh."
@@ -80,7 +80,7 @@ class CartService:
                     cart_item = item
 
         # 6. Kiểm tra tồn kho
-        if fulfillment_type == "IN_STOCK":
+        if fulfillment_type == Product.FulfillmentType.IN_STOCK:
             stock_item = StockItem.objects.filter(
                 product=product
             ).first()
@@ -173,13 +173,13 @@ class CartService:
             )
 
         # 5. Kiểm tra loại sản phẩm
-        fulfillment_type = product.fulfillment_type.upper()
-        if fulfillment_type == "IN_STOCK":
+        fulfillment_type = product.fulfillment_type
+        if fulfillment_type == Product.FulfillmentType.IN_STOCK:
             if new_customization_text is not None:
                 raise CartServiceError(
                     "Sản phẩm có sẵn không hỗ trợ tùy chỉnh."
                 )
-        elif fulfillment_type == "MADE_TO_ORDER":
+        elif fulfillment_type == Product.FulfillmentType.MADE_TO_ORDER:
             if not new_customization_text:
                 raise CartServiceError(
                     "Vui lòng cung cấp nội dung tùy chỉnh."
@@ -209,7 +209,7 @@ class CartService:
                     )
 
         # 7. Kiểm tra tồn kho
-        if fulfillment_type == "IN_STOCK":
+        if fulfillment_type == Product.FulfillmentType.IN_STOCK:
 
             stock_item = StockItem.objects.filter(
                 product=product

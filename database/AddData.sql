@@ -1,11 +1,14 @@
-USE handmade_shop;
+-- Optional demo data for a fresh handicraft database.
+-- Run once after handicraft.sql. Fixed IDs are intentional for testing.
+-- Inserts are transactional; duplicate-key or other SQL errors roll them back.
+USE handicraft;
 SET NAMES utf8mb4;
 
-DROP PROCEDURE IF EXISTS seed_handmade_shop_fixture_v1;
+DROP PROCEDURE IF EXISTS handicraft.seed_handicraft_fixture_v1;
 
 DELIMITER $$
 
-CREATE PROCEDURE seed_handmade_shop_fixture_v1()
+CREATE PROCEDURE handicraft.seed_handicraft_fixture_v1()
 BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
@@ -15,7 +18,7 @@ BEGIN
 
     START TRANSACTION;
 
-    INSERT INTO users (id, full_name, email, password_hash, role) VALUES
+    INSERT INTO handicraft.users (id, full_name, email, password_hash, role) VALUES
         (910001, 'Mai Demo', 'mai@handmade.example',
          'pbkdf2_sha256$1500000$sdV0HOj5Hh4M3q9EmoVeYI$lTEOzRNFGsv1BvzsBD6eoBPqGJHREn/65ZXWNc4Sl70=', 'CUSTOMER'),
         (910002, 'An Demo', 'an@handmade.example',
@@ -27,13 +30,13 @@ BEGIN
         (910005, 'Quản trị Demo', 'admin@handmade.example',
          'pbkdf2_sha256$1500000$kNoCPZoO8An7o9Dr17hpZk$qTbuU3rCKIA50WQNMkIPb5ocpQAV/jZ3L0xBTmf9Cl8=', 'ADMIN');
 
-    INSERT INTO categories (id, name, description) VALUES
+    INSERT INTO handicraft.categories (id, name, description) VALUES
         (910011, 'Gốm thủ công (demo)', 'Bình, ly và đĩa gốm.'),
         (910012, 'Mây tre đan (demo)', 'Sản phẩm đan thủ công.'),
         (910013, 'Gỗ khắc tên (demo)', 'Quà tặng làm theo yêu cầu.'),
         (910014, 'Tranh thủ công (demo)', 'Danh mục chưa có sản phẩm.');
 
-    INSERT INTO products
+    INSERT INTO handicraft.products
         (id, category_id, name, description, price,
          fulfillment_type, lead_time_days, is_active)
     VALUES
@@ -50,19 +53,19 @@ BEGIN
         (910106, 910013, 'Bảng tên gỗ để bàn', 'Làm theo yêu cầu của khách.',
          180000, 'MADE_TO_ORDER', 5, 1);
 
-    INSERT INTO stock_items (product_id, quantity_available) VALUES
+    INSERT INTO handicraft.stock_items (product_id, quantity_available) VALUES
         (910101, 5),
         (910102, 0),
         (910104, 1),
         (910105, 3);
 
-    INSERT INTO carts (id, user_id) VALUES
+    INSERT INTO handicraft.carts (id, user_id) VALUES
         (910201, 910001),
         (910202, 910002),
         (910203, 910003),
         (910204, 910004);
 
-    INSERT INTO cart_items
+    INSERT INTO handicraft.cart_items
         (id, cart_id, product_id, quantity, customization_text)
     VALUES
         (910301, 910201, 910101, 2, NULL),
@@ -70,7 +73,7 @@ BEGIN
         (910303, 910203, 910104, 2, NULL),
         (910304, 910204, 910103, 1, NULL);
 
-    INSERT INTO orders
+    INSERT INTO handicraft.orders
         (id, user_id, status, recipient_name, recipient_phone,
          shipping_address, total_amount)
     VALUES
@@ -85,7 +88,7 @@ BEGIN
         (910505, 910001, 'CANCELLED',
          'Người nhận Demo E', '0900000015', 'Địa chỉ mẫu E, TP. Hồ Chí Minh', 150000);
 
-    INSERT INTO order_items
+    INSERT INTO handicraft.order_items
         (id, order_id, product_id, product_name, unit_price, quantity,
          fulfillment_type, customization_text, production_status)
     VALUES
@@ -107,7 +110,7 @@ END$$
 
 DELIMITER ;
 
-CALL seed_handmade_shop_fixture_v1();
-DROP PROCEDURE seed_handmade_shop_fixture_v1;
+CALL handicraft.seed_handicraft_fixture_v1();
+DROP PROCEDURE handicraft.seed_handicraft_fixture_v1;
 
 

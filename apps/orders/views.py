@@ -91,7 +91,7 @@ class OrderItemProductionUpdateView(APIView):
         item = get_object_or_404(OrderItem, id=item_id, order_id=pk)
         if item.fulfillment_type != Product.FulfillmentType.MADE_TO_ORDER:
             return Response(
-                {'detail': 'Chỉ sản phẩm đặt làm (made_to_order) mới cập nhật tiến độ sản xuất.'},
+                {'detail': 'Chỉ sản phẩm đặt làm (MADE_TO_ORDER) mới cập nhật tiến độ sản xuất.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

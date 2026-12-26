@@ -59,7 +59,7 @@ class ProductViewSet(viewsets.ModelViewSet):
         product = self.get_object()
         if product.fulfillment_type != Product.FulfillmentType.IN_STOCK:
             return Response(
-                {'detail': 'Chỉ sản phẩm có sẵn (in_stock) mới quản lý tồn kho.'},
+                {'detail': 'Chỉ sản phẩm có sẵn (IN_STOCK) mới quản lý tồn kho.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
