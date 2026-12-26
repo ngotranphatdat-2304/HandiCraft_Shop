@@ -40,11 +40,11 @@ class ProductSerializer(serializers.ModelSerializer):
 
         if fulfillment_type == Product.FulfillmentType.CUSTOMIZE_FROM_STOCK and not lead_time_days:
             raise serializers.ValidationError({
-                'lead_time_days': 'Sản phẩm tùy chỉnh từ mẫu có sẵn bắt buộc phải có số ngày làm dự kiến (> 0).'
+                'lead_time_days': 'Customized products require lead_time_days (> 0).'
             })
         if fulfillment_type == Product.FulfillmentType.IN_STOCK and lead_time_days is not None:
             raise serializers.ValidationError({
-                "lead_time_days": "Sản phẩm có sẵn không được có thời gian sản xuất.",
+                "lead_time_days": "In-stock products must not specify lead_time_days.",
             })
         return attrs
 
@@ -69,6 +69,7 @@ class ProductSerializer(serializers.ModelSerializer):
         if quantity is not None:
             stock.quantity_available = quantity
             stock.save()
+        product.stock_item = stock
         return product
 
 

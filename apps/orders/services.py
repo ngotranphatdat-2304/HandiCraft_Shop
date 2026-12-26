@@ -30,7 +30,7 @@ def checkout_from_cart(*, user, recipient_name, recipient_phone, shipping_addres
     user = get_user_model().objects.select_for_update().get(pk=user.pk)
     cart = Cart.objects.filter(user=user).first()
     if not cart or not cart.items.exists():
-        raise ValidationError({'detail': 'Giỏ hàng đang trống, không thể đặt hàng.'})
+        raise ValidationError({'detail': 'Cart is empty; cannot place an order.'})
 
     cart_items = list(cart.items.select_related('product'))
 
@@ -53,21 +53,21 @@ def checkout_from_cart(*, user, recipient_name, recipient_phone, shipping_addres
     for item in cart_items:
         product = item.product
         if not product.is_active:
-            raise ValidationError({'detail': f'Sản phẩm "{product.name}" hiện đã ngừng bán.'})
+            raise ValidationError({'detail': f'Product "{product.name}" is no longer available.'})
 
         if item.quantity <= 0:
-            raise ValidationError({'detail': f'Số lượng sản phẩm "{product.name}" không hợp lệ.'})
+            raise ValidationError({'detail': f'Invalid quantity for product "{product.name}".'})
 
         if product.fulfillment_type == Product.FulfillmentType.IN_STOCK:
             if item.customization_text is not None:
-                raise ValidationError({'detail': f'Sản phẩm "{product.name}" có sẵn không hỗ trợ tùy chỉnh.'})
+                raise ValidationError({'detail': f'In-stock product "{product.name}" does not support customization.'})
             stock_deductions[product.id] = stock_deductions.get(product.id, 0) + item.quantity
         elif product.fulfillment_type == Product.FulfillmentType.CUSTOMIZE_FROM_STOCK:
             if not item.customization_text or not item.customization_text.strip():
-                raise ValidationError({'detail': f'Vui lòng cung cấp nội dung tùy chỉnh cho sản phẩm "{product.name}".'})
+                raise ValidationError({'detail': f'Please provide customization text for product "{product.name}".'})
             stock_deductions[product.id] = stock_deductions.get(product.id, 0) + item.quantity
         else:
-            raise ValidationError({'detail': f'Loại sản phẩm "{product.name}" không hợp lệ.'})
+            raise ValidationError({'detail': f'Invalid fulfillment type for product "{product.name}".'})
 
     for product_id, total_qty in stock_deductions.items():
         stock = locked_stocks.get(product_id)
@@ -75,7 +75,7 @@ def checkout_from_cart(*, user, recipient_name, recipient_phone, shipping_addres
         if total_qty > available:
             product_name = next(i.product.name for i in cart_items if i.product_id == product_id)
             raise ValidationError({
-                'detail': f'Sản phẩm "{product_name}" chỉ còn {available} sản phẩm trong kho.'
+                'detail': f'Product "{product_name}" only has {available} item(s) left in stock.'
             })
 
     # Trừ tồn kho bằng F() expression
@@ -135,7 +135,7 @@ def cancel_order(*, order):
 
     if order.status != Order.Status.PENDING:
         raise ValidationError({
-            'detail': 'Chỉ có thể hủy đơn hàng khi đang ở trạng thái chờ xác nhận (PENDING).'
+            'detail': 'Orders can only be cancelled while in PENDING status.'
         })
 
     # Hoàn lại tồn kho cho IN_STOCK và CUSTOMIZE_FROM_STOCK còn ở trạng thái PENDING
@@ -170,14 +170,14 @@ def update_order_status(*, order_id, new_status):
         return order
 
     if order.status == Order.Status.CANCELLED:
-        raise ValidationError({'status': 'Không thể cập nhật đơn hàng đã hủy.'})
+        raise ValidationError({'status': 'Cannot update a cancelled order.'})
     if order.status == Order.Status.COMPLETED:
-        raise ValidationError({'status': 'Không thể cập nhật đơn hàng đã hoàn thành.'})
+        raise ValidationError({'status': 'Cannot update a completed order.'})
 
     allowed_next = ALLOWED_ORDER_STATUS_TRANSITIONS.get(order.status, set())
     if new_status not in allowed_next:
         raise ValidationError({
-            'status': f'Không thể chuyển trạng thái đơn hàng từ {order.status} sang {new_status}.'
+            'status': f'Cannot transition order status from {order.status} to {new_status}.'
         })
 
     if new_status == Order.Status.CANCELLED:
@@ -191,7 +191,7 @@ def update_order_status(*, order_id, new_status):
         )
         if has_unfinished_custom:
             raise ValidationError({
-                'status': 'Không thể chuyển sang đang giao (SHIPPING) khi vẫn còn sản phẩm tùy chỉnh chưa hoàn tất sản xuất (FINISHED).'
+                'status': 'Cannot transition order to SHIPPING while customized items are not FINISHED.'
             })
 
     order.status = new_status
@@ -206,11 +206,11 @@ def update_order_item_production_status(*, order_id, item_id, new_production_sta
 
     if order.status != Order.Status.CONFIRMED:
         raise ValidationError({
-            'detail': 'Chỉ được cập nhật tiến độ sản xuất khi đơn hàng đang ở trạng thái đã xác nhận (CONFIRMED).'
+            'detail': 'Production status can only be updated when the order is CONFIRMED.'
         })
     if item.fulfillment_type != Product.FulfillmentType.CUSTOMIZE_FROM_STOCK:
         raise ValidationError({
-            'detail': 'Chỉ sản phẩm tùy chỉnh từ mẫu có sẵn (CUSTOMIZE_FROM_STOCK) mới cập nhật tiến độ sản xuất.'
+            'detail': 'Only CUSTOMIZE_FROM_STOCK items support production status updates.'
         })
 
     if new_production_status == item.production_status:
@@ -219,7 +219,7 @@ def update_order_item_production_status(*, order_id, item_id, new_production_sta
     allowed_next = ALLOWED_PRODUCTION_STATUS_TRANSITIONS.get(item.production_status, set())
     if new_production_status not in allowed_next:
         raise ValidationError({
-            'production_status': f'Không thể chuyển tiến độ sản xuất từ {item.production_status} sang {new_production_status}.'
+            'production_status': f'Cannot transition production status from {item.production_status} to {new_production_status}.'
         })
 
     item.production_status = new_production_status

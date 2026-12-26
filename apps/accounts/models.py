@@ -14,11 +14,11 @@ class UserManager(BaseUserManager):
         email = email.strip()
 
         if not full_name:
-            raise ValueError("Họ tên không được để trống.")
+            raise ValueError("Full name cannot be blank.")
         if not email:
-            raise ValueError("Email không được để trống.")
+            raise ValueError("Email cannot be blank.")
         if not password:
-            raise ValueError("Mật khẩu không được để trống.")
+            raise ValueError("Password cannot be blank.")
 
         normalized_email = self.normalize_email(email)
 
@@ -37,11 +37,11 @@ class UserManager(BaseUserManager):
         email = email.strip()
 
         if not full_name:
-            raise ValueError("Họ tên không được để trống.")
+            raise ValueError("Full name cannot be blank.")
         if not email:
-            raise ValueError("Email không được để trống.")
+            raise ValueError("Email cannot be blank.")
         if not password:
-            raise ValueError("Mật khẩu không được để trống.")
+            raise ValueError("Password cannot be blank.")
 
         normalized_email = self.normalize_email(email)
         validate_email(normalized_email)

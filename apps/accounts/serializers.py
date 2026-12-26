@@ -47,7 +47,7 @@ class RegisterSerializer(serializers.Serializer):
         ).exists()
 
         if email_exists:
-            raise serializers.ValidationError("Email này đã được sử dụng.")
+            raise serializers.ValidationError("This email is already in use.")
 
         return normalized_email
 
@@ -93,7 +93,7 @@ class RegisterSerializer(serializers.Serializer):
 
             if email_exists:
                 raise serializers.ValidationError({
-                    "email": "Email này đã được sử dụng.",
+                    "email": "This email is already in use.",
                 })
 
             # Không che giấu những lỗi toàn vẹn dữ liệu khác.
@@ -129,7 +129,7 @@ class LoginSerializer(serializers.Serializer):
 
         if user_record is None:
             raise serializers.ValidationError(
-                "Email hoặc mật khẩu không chính xác."
+                "Invalid email or password."
             )
 
         attrs["user"] = user_record

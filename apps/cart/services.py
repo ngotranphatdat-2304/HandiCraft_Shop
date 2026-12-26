@@ -20,7 +20,7 @@ class CartService:
         max_quantity = 1000000
         if quantity <= 0 or quantity > max_quantity:
             raise CartServiceError(
-                "Số lượng sản phẩm không hợp lệ."
+                "Invalid product quantity."
             )
 
         # 2. Kiểm tra sản phẩm
@@ -30,11 +30,11 @@ class CartService:
 
         if product is None:
             raise CartServiceError(
-                "Sản phẩm không tồn tại."
+                "Product does not exist."
             )
         if not product.is_active:
             raise CartServiceError(
-                "Sản phẩm đã ngừng kinh doanh."
+                "Product is no longer available."
             )
 
         # 3. Kiểm tra loại sản phẩm
@@ -42,16 +42,16 @@ class CartService:
         if fulfillment_type == Product.FulfillmentType.IN_STOCK:
             if customization_text is not None:
                 raise CartServiceError(
-                    "Sản phẩm có sẵn không hỗ trợ tùy chỉnh."
+                    "In-stock products do not support customization."
                 )
         elif fulfillment_type == Product.FulfillmentType.CUSTOMIZE_FROM_STOCK:
             if not customization_text:
                 raise CartServiceError(
-                    "Vui lòng cung cấp nội dung tùy chỉnh."
+                    "Please provide customization text."
                 )
         else:
             raise CartServiceError(
-                "Loại sản phẩm không hợp lệ."
+                "Invalid product fulfillment type."
             )
 
         # 4. Khóa User và tìm hoặc tạo Cart
@@ -90,14 +90,14 @@ class CartService:
 
             if stock_item is None:
                 raise CartServiceError(
-                    "Không tìm thấy thông tin tồn kho."
+                    "Stock information not found."
                 )
 
             requested_quantity = current_quantity + quantity
 
             if requested_quantity > stock_item.quantity_available:
                 raise CartServiceError(
-                    "Số lượng sản phẩm vượt quá tồn kho."
+                    "Requested quantity exceeds available stock."
                 )
 
         # 7. Tạo hoặc cập nhật CartItem
@@ -113,7 +113,7 @@ class CartService:
             new_quantity = cart_item.quantity + quantity
             if new_quantity > max_quantity:
                 raise CartServiceError(
-                    "Số lượng sản phẩm vượt giới hạn."
+                    "Product quantity exceeds the maximum limit."
                 )
 
             cart_item.quantity = new_quantity
@@ -149,7 +149,7 @@ class CartService:
 
         if cart_item is None:
             raise CartItemNotFound(
-                "Không tìm thấy sản phẩm trong giỏ hàng."
+                "Cart item not found."
             )
 
         # 3. Xác định giá trị sau cập nhật
@@ -165,14 +165,14 @@ class CartService:
 
         if new_quantity <= 0 or new_quantity > 1000000:
             raise CartServiceError(
-                "Số lượng sản phẩm không hợp lệ."
+                "Invalid product quantity."
             )
 
         # 4. Kiểm tra sản phẩm
         product = cart_item.product
         if not product.is_active:
             raise CartServiceError(
-                "Sản phẩm đã ngừng kinh doanh."
+                "Product is no longer available."
             )
 
         # 5. Kiểm tra loại sản phẩm
@@ -180,16 +180,16 @@ class CartService:
         if fulfillment_type == Product.FulfillmentType.IN_STOCK:
             if new_customization_text is not None:
                 raise CartServiceError(
-                    "Sản phẩm có sẵn không hỗ trợ tùy chỉnh."
+                    "In-stock products do not support customization."
                 )
         elif fulfillment_type == Product.FulfillmentType.CUSTOMIZE_FROM_STOCK:
             if not new_customization_text:
                 raise CartServiceError(
-                    "Vui lòng cung cấp nội dung tùy chỉnh."
+                    "Please provide customization text."
                 )
         else:
             raise CartServiceError(
-                "Loại sản phẩm không hợp lệ."
+                "Invalid product fulfillment type."
             )
 
         # 6. Kiểm tra các CartItem cùng sản phẩm
@@ -208,7 +208,7 @@ class CartService:
             if new_customization_text != cart_item.customization_text:
                 if item.customization_text == new_customization_text:
                     raise CartServiceError(
-                        "Nội dung tùy chỉnh đã tồn tại trong giỏ hàng."
+                        "An item with this customization text already exists in the cart."
                     )
 
         # 7. Kiểm tra tồn kho
@@ -223,14 +223,14 @@ class CartService:
 
             if stock_item is None:
                 raise CartServiceError(
-                    "Không tìm thấy thông tin tồn kho."
+                    "Stock information not found."
                 )
 
             requested_quantity = other_quantity + new_quantity
 
             if requested_quantity > stock_item.quantity_available:
                 raise CartServiceError(
-                    "Số lượng sản phẩm vượt quá tồn kho."
+                    "Requested quantity exceeds available stock."
                 )
 
         # 8. Cập nhật CartItem
@@ -268,7 +268,7 @@ class CartService:
 
         if cart_item is None:
             raise CartItemNotFound(
-                "Không tìm thấy sản phẩm trong giỏ hàng."
+                "Cart item not found."
             )
 
         # 3. Lấy Cart chứa CartItem
