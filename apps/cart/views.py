@@ -11,19 +11,6 @@ from .services import CartService, CartServiceError, CartItemNotFound
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated, CanManageCart])
-def test_cart_permission(request):
-
-    return Response(
-        {
-            "message": "Bạn có quyền sử dụng giỏ hàng.",
-            "user_id": request.user.id,
-            "role": request.user.role
-        },
-        status=status.HTTP_200_OK
-    )
-
-@api_view(["GET"])
-@permission_classes([IsAuthenticated, CanManageCart])
 def get_cart(request):
 
     cart_record = Cart.objects.filter(
@@ -38,7 +25,7 @@ def get_cart(request):
             "id": None,
             "updated_at": None,
             "items": [],
-            "total_price": "0.00"
+            "total_price": 0
         }
 
         return Response(

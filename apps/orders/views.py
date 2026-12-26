@@ -71,11 +71,11 @@ class OrderStatusUpdateView(APIView):
     permission_classes = [IsAuthenticated, CanUpdateOrderStatus]
 
     def patch(self, request, pk):
-        serializer = OrderStatusUpdateSerializer(data=request.data, partial=True)
+        serializer = OrderStatusUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         order = update_order_status(
             order_id=pk,
-            new_status=serializer.validated_data.get('status'),
+            new_status=serializer.validated_data['status'],
         )
         return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)
 
