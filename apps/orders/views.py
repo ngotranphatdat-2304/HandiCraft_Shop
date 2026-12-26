@@ -1,14 +1,11 @@
-from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
-from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import CanManageCart, CanUpdateOrderStatus
-from apps.catalog.models import Product
-from .models import Order, OrderItem
+from .models import Order
 from .serializers import (
     CheckoutSerializer,
     OrderItemSerializer,
@@ -16,7 +13,12 @@ from .serializers import (
     OrderStatusUpdateSerializer,
     ProductionStatusUpdateSerializer,
 )
-from .services import cancel_order, checkout_from_cart
+from .services import (
+    cancel_order,
+    checkout_from_cart,
+    update_order_item_production_status,
+    update_order_status,
+)
 
 
 def _is_admin(request, view):
@@ -68,19 +70,13 @@ class OrderDetailView(generics.RetrieveAPIView):
 class OrderStatusUpdateView(APIView):
     permission_classes = [IsAuthenticated, CanUpdateOrderStatus]
 
-    @transaction.atomic
     def patch(self, request, pk):
-        order = get_object_or_404(Order.objects.select_for_update(), pk=pk)
-        serializer = OrderStatusUpdateSerializer(order, data=request.data, partial=True)
+        serializer = OrderStatusUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        new_status = serializer.validated_data.get('status', order.status)
-        if new_status != order.status:
-            if order.status == Order.Status.CANCELLED:
-                raise ValidationError({'status': 'Không thể cập nhật đơn hàng đã hủy.'})
-            if new_status == Order.Status.CANCELLED:
-                order = cancel_order(order=order)
-            else:
-                serializer.save()
+        order = update_order_status(
+            order_id=pk,
+            new_status=serializer.validated_data['status'],
+        )
         return Response(OrderSerializer(order).data, status=status.HTTP_200_OK)
 
 
@@ -88,16 +84,13 @@ class OrderItemProductionUpdateView(APIView):
     permission_classes = [IsAuthenticated, CanUpdateOrderStatus]
 
     def patch(self, request, pk, item_id):
-        item = get_object_or_404(OrderItem, id=item_id, order_id=pk)
-        if item.fulfillment_type != Product.FulfillmentType.MADE_TO_ORDER:
-            return Response(
-                {'detail': 'Chỉ sản phẩm đặt làm (MADE_TO_ORDER) mới cập nhật tiến độ sản xuất.'},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        serializer = ProductionStatusUpdateSerializer(item, data=request.data, partial=True)
+        serializer = ProductionStatusUpdateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        item = update_order_item_production_status(
+            order_id=pk,
+            item_id=item_id,
+            new_production_status=serializer.validated_data['production_status'],
+        )
         return Response(OrderItemSerializer(item).data, status=status.HTTP_200_OK)
 
 

@@ -1,6 +1,7 @@
-from django.db.models import Q
+from django.db.models import ProtectedError, Q
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
@@ -17,6 +18,15 @@ class CategoryViewSet(viewsets.ModelViewSet):
         if self.action in ['list', 'retrieve']:
             return [AllowAny()]
         return [CanManageCatalog()]
+
+    def destroy(self, request, *args, **kwargs):
+        try:
+            return super().destroy(request, *args, **kwargs)
+        except ProtectedError:
+            return Response(
+                {'detail': 'Không thể xóa danh mục vì vẫn còn sản phẩm thuộc danh mục này.'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
 
 class ProductViewSet(viewsets.ModelViewSet):
@@ -36,7 +46,13 @@ class ProductViewSet(viewsets.ModelViewSet):
 
         category_id = self.request.query_params.get('category')
         if category_id:
-            queryset = queryset.filter(category_id=category_id)
+            try:
+                parsed_category_id = int(category_id)
+            except ValueError:
+                raise ValidationError({'category': 'Tham số category phải là số nguyên dương.'})
+            if parsed_category_id <= 0:
+                raise ValidationError({'category': 'Tham số category phải là số nguyên dương.'})
+            queryset = queryset.filter(category_id=parsed_category_id)
 
         fulfillment_type = self.request.query_params.get('fulfillment_type')
         if fulfillment_type:
@@ -57,9 +73,12 @@ class ProductViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['patch'], url_path='stock', permission_classes=[CanManageCatalog])
     def update_stock(self, request, pk=None):
         product = self.get_object()
-        if product.fulfillment_type != Product.FulfillmentType.IN_STOCK:
+        if product.fulfillment_type not in (
+            Product.FulfillmentType.IN_STOCK,
+            Product.FulfillmentType.CUSTOMIZE_FROM_STOCK,
+        ):
             return Response(
-                {'detail': 'Chỉ sản phẩm có sẵn (IN_STOCK) mới quản lý tồn kho.'},
+                {'detail': 'Loại sản phẩm không hợp lệ để quản lý tồn kho.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

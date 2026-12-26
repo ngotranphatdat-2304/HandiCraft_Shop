@@ -44,7 +44,7 @@ class CartService:
                 raise CartServiceError(
                     "Sản phẩm có sẵn không hỗ trợ tùy chỉnh."
                 )
-        elif fulfillment_type == Product.FulfillmentType.MADE_TO_ORDER:
+        elif fulfillment_type == Product.FulfillmentType.CUSTOMIZE_FROM_STOCK:
             if not customization_text:
                 raise CartServiceError(
                     "Vui lòng cung cấp nội dung tùy chỉnh."
@@ -80,7 +80,10 @@ class CartService:
                     cart_item = item
 
         # 6. Kiểm tra tồn kho
-        if fulfillment_type == Product.FulfillmentType.IN_STOCK:
+        if fulfillment_type in (
+            Product.FulfillmentType.IN_STOCK,
+            Product.FulfillmentType.CUSTOMIZE_FROM_STOCK,
+        ):
             stock_item = StockItem.objects.filter(
                 product=product
             ).first()
@@ -179,7 +182,7 @@ class CartService:
                 raise CartServiceError(
                     "Sản phẩm có sẵn không hỗ trợ tùy chỉnh."
                 )
-        elif fulfillment_type == Product.FulfillmentType.MADE_TO_ORDER:
+        elif fulfillment_type == Product.FulfillmentType.CUSTOMIZE_FROM_STOCK:
             if not new_customization_text:
                 raise CartServiceError(
                     "Vui lòng cung cấp nội dung tùy chỉnh."
@@ -209,7 +212,10 @@ class CartService:
                     )
 
         # 7. Kiểm tra tồn kho
-        if fulfillment_type == Product.FulfillmentType.IN_STOCK:
+        if fulfillment_type in (
+            Product.FulfillmentType.IN_STOCK,
+            Product.FulfillmentType.CUSTOMIZE_FROM_STOCK,
+        ):
 
             stock_item = StockItem.objects.filter(
                 product=product

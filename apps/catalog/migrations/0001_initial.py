@@ -21,6 +21,7 @@ class Migration(migrations.Migration):
             ],
             options={
                 'db_table': 'categories',
+                'managed': False,
             },
         ),
         migrations.CreateModel(
@@ -37,6 +38,7 @@ class Migration(migrations.Migration):
             ],
             options={
                 'db_table': 'products',
+                'managed': False,
             },
         ),
         migrations.CreateModel(
@@ -47,6 +49,7 @@ class Migration(migrations.Migration):
             ],
             options={
                 'db_table': 'stock_items',
+                'managed': False,
             },
         ),
     ]

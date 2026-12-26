@@ -42,7 +42,7 @@ class OrderItem(models.Model):
     product_name = models.CharField(max_length=255)
     unit_price = models.PositiveBigIntegerField()
     quantity = models.PositiveBigIntegerField(validators=[MinValueValidator(1)])
-    fulfillment_type = models.CharField(max_length=13, choices=Product.FulfillmentType.choices)
+    fulfillment_type = models.CharField(max_length=20, choices=Product.FulfillmentType.choices)
     customization_text = models.TextField(blank=True, null=True)
     production_status = models.CharField(
         max_length=11,

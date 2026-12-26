@@ -17,7 +17,7 @@ class Category(models.Model):
 class Product(models.Model):
     class FulfillmentType(models.TextChoices):
         IN_STOCK = 'IN_STOCK', 'Có sẵn'
-        MADE_TO_ORDER = 'MADE_TO_ORDER', 'Đặt làm'
+        CUSTOMIZE_FROM_STOCK = 'CUSTOMIZE_FROM_STOCK', 'Tùy chỉnh từ mẫu có sẵn'
 
     id = models.BigAutoField(primary_key=True)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='products')
@@ -25,7 +25,7 @@ class Product(models.Model):
     description = models.TextField(blank=True, null=True)
     price = models.PositiveBigIntegerField()
     fulfillment_type = models.CharField(
-        max_length=13,
+        max_length=20,
         choices=FulfillmentType.choices,
         default=FulfillmentType.IN_STOCK,
     )

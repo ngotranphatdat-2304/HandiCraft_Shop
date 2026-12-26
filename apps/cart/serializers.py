@@ -7,10 +7,8 @@ class CartItemSerializer(serializers.Serializer):
         source="product.name",
         read_only=True
     )
-    unit_price = serializers.DecimalField(
+    unit_price = serializers.IntegerField(
         source="product.price",
-        max_digits=21,
-        decimal_places=2,
         read_only=True
     )
     quantity = serializers.IntegerField(read_only=True)
@@ -22,8 +20,7 @@ class CartItemSerializer(serializers.Serializer):
     subtotal = serializers.SerializerMethodField()
 
     def get_subtotal(self, obj):
-        subtotal = obj.product.price * obj.quantity
-        return format(subtotal, ".2f")
+        return int(obj.product.price * obj.quantity)
 
 
 class CartSerializer(serializers.Serializer):
@@ -43,7 +40,7 @@ class CartSerializer(serializers.Serializer):
             subtotal = item.product.price * item.quantity
             total_price = total_price + subtotal
 
-        return format(total_price, ".2f")
+        return int(total_price)
 
 
 class AddCartItemSerializer(serializers.Serializer):

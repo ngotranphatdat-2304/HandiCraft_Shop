@@ -50,6 +50,8 @@ class CheckoutSerializer(serializers.Serializer):
 
 
 class OrderStatusUpdateSerializer(serializers.ModelSerializer):
+    status = serializers.ChoiceField(choices=Order.Status.choices)
+
     class Meta:
         model = Order
         fields = ('status',)

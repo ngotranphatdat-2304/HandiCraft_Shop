@@ -1,9 +1,6 @@
-asgiref==3.13.0
 Django==5.2.20
 djangorestframework==3.18.3
-mysqlclient==2.3.2
-python-dotenv==1.2.4
-sqlparse==0.6.1
-tzdata==2026.6
 djangorestframework-simplejwt==5.5.1
 drf-spectacular==0.30.0
+mysqlclient==2.3.2
+python-dotenv==1.2.4

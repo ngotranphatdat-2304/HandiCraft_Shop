@@ -28,13 +28,13 @@ CREATE TABLE handicraft.products (
     name VARCHAR(255) NOT NULL CHECK (CHAR_LENGTH(TRIM(name)) > 0),
     description TEXT,
     price BIGINT NOT NULL CHECK (price >= 0),
-    fulfillment_type VARCHAR(13) COLLATE utf8mb4_0900_bin NOT NULL
-        CHECK (fulfillment_type IN ('IN_STOCK', 'MADE_TO_ORDER')),
+    fulfillment_type VARCHAR(20) COLLATE utf8mb4_0900_bin NOT NULL
+        CHECK (fulfillment_type IN ('IN_STOCK', 'CUSTOMIZE_FROM_STOCK')),
     lead_time_days INT,
     is_active TINYINT NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
     CHECK (
         (fulfillment_type = 'IN_STOCK' AND lead_time_days IS NULL)
-        OR (fulfillment_type = 'MADE_TO_ORDER' AND lead_time_days IS NOT NULL AND lead_time_days > 0)
+        OR (fulfillment_type = 'CUSTOMIZE_FROM_STOCK' AND lead_time_days IS NOT NULL AND lead_time_days > 0)
     ),
     INDEX idx_products_category (category_id),
     CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES handicraft.categories(id) ON DELETE RESTRICT
@@ -86,14 +86,14 @@ CREATE TABLE handicraft.order_items (
     product_name VARCHAR(255) NOT NULL CHECK (CHAR_LENGTH(TRIM(product_name)) > 0),
     unit_price BIGINT NOT NULL CHECK (unit_price >= 0),
     quantity BIGINT NOT NULL CHECK (quantity > 0),
-    fulfillment_type VARCHAR(13) COLLATE utf8mb4_0900_bin NOT NULL
-        CHECK (fulfillment_type IN ('IN_STOCK', 'MADE_TO_ORDER')),
+    fulfillment_type VARCHAR(20) COLLATE utf8mb4_0900_bin NOT NULL
+        CHECK (fulfillment_type IN ('IN_STOCK', 'CUSTOMIZE_FROM_STOCK')),
     customization_text TEXT,
     production_status VARCHAR(11) COLLATE utf8mb4_0900_bin,
     CHECK (
         (fulfillment_type = 'IN_STOCK' AND customization_text IS NULL AND production_status IS NULL)
         OR (
-            fulfillment_type = 'MADE_TO_ORDER'
+            fulfillment_type = 'CUSTOMIZE_FROM_STOCK'
             AND customization_text IS NOT NULL AND CHAR_LENGTH(TRIM(customization_text)) > 0
             AND production_status IS NOT NULL
             AND production_status IN ('PENDING', 'IN_PROGRESS', 'FINISHED')
