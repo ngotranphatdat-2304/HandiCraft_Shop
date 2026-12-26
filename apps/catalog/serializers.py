@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 from .models import Category, Product, StockItem
 
@@ -41,6 +42,10 @@ class ProductSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({
                 'lead_time_days': 'Sản phẩm đặt làm bắt buộc phải có số ngày làm dự kiến (> 0).'
             })
+        if fulfillment_type == Product.FulfillmentType.IN_STOCK and lead_time_days is not None:
+            raise serializers.ValidationError({
+                "lead_time_days": "Sản phẩm có sẵn không được có thời gian sản xuất.",
+            })
         return attrs
 
     def to_representation(self, instance):
@@ -52,6 +57,7 @@ class ProductSerializer(serializers.ModelSerializer):
             data['quantity_available'] = None
         return data
 
+    @transaction.atomic
     def create(self, validated_data):
         quantity = validated_data.pop('quantity_available', 0)
         product = Product.objects.create(**validated_data)
@@ -59,6 +65,7 @@ class ProductSerializer(serializers.ModelSerializer):
             StockItem.objects.create(product=product, quantity_available=quantity)
         return product
 
+    @transaction.atomic
     def update(self, instance, validated_data):
         quantity = validated_data.pop('quantity_available', None)
         product = super().update(instance, validated_data)

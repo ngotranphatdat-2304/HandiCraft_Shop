@@ -2,11 +2,13 @@ from django.db import models
 
 
 class Category(models.Model):
-    name = models.CharField(max_length=120, unique=True)
-    description = models.TextField(blank=True, default='')
+    id = models.BigAutoField(primary_key=True)
+    name = models.CharField(max_length=255, unique=True)
+    description = models.TextField(blank=True, null=True)
 
     class Meta:
         db_table = 'categories'
+        managed = False
 
     def __str__(self):
         return self.name
@@ -14,15 +16,16 @@ class Category(models.Model):
 
 class Product(models.Model):
     class FulfillmentType(models.TextChoices):
-        IN_STOCK = 'in_stock', 'Có sẵn'
-        MADE_TO_ORDER = 'made_to_order', 'Đặt làm'
+        IN_STOCK = 'IN_STOCK', 'Có sẵn'
+        MADE_TO_ORDER = 'MADE_TO_ORDER', 'Đặt làm'
 
+    id = models.BigAutoField(primary_key=True)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='products')
-    name = models.CharField(max_length=200)
-    description = models.TextField(blank=True, default='')
-    price = models.DecimalField(max_digits=12, decimal_places=2)
+    name = models.CharField(max_length=255)
+    description = models.TextField(blank=True, null=True)
+    price = models.PositiveBigIntegerField()
     fulfillment_type = models.CharField(
-        max_length=20,
+        max_length=13,
         choices=FulfillmentType.choices,
         default=FulfillmentType.IN_STOCK,
     )
@@ -31,6 +34,7 @@ class Product(models.Model):
 
     class Meta:
         db_table = 'products'
+        managed = False
 
     def __str__(self):
         return self.name
@@ -43,10 +47,11 @@ class StockItem(models.Model):
         primary_key=True,
         related_name='stock_item',
     )
-    quantity_available = models.PositiveIntegerField(default=0)
+    quantity_available = models.PositiveBigIntegerField(default=0)
 
     class Meta:
         db_table = 'stock_items'
+        managed = False
 
     def __str__(self):
         return f'{self.product.name} - SL: {self.quantity_available}'
