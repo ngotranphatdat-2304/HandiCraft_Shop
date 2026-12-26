@@ -24,7 +24,7 @@ class CategoryViewSet(viewsets.ModelViewSet):
             return super().destroy(request, *args, **kwargs)
         except ProtectedError:
             return Response(
-                {'detail': 'Không thể xóa danh mục vì vẫn còn sản phẩm thuộc danh mục này.'},
+                {'detail': 'Cannot delete this category because it still contains products.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
@@ -49,9 +49,9 @@ class ProductViewSet(viewsets.ModelViewSet):
             try:
                 parsed_category_id = int(category_id)
             except ValueError:
-                raise ValidationError({'category': 'Tham số category phải là số nguyên dương.'})
+                raise ValidationError({'category': 'The category parameter must be a positive integer.'})
             if parsed_category_id <= 0:
-                raise ValidationError({'category': 'Tham số category phải là số nguyên dương.'})
+                raise ValidationError({'category': 'The category parameter must be a positive integer.'})
             queryset = queryset.filter(category_id=parsed_category_id)
 
         fulfillment_type = self.request.query_params.get('fulfillment_type')
@@ -78,7 +78,7 @@ class ProductViewSet(viewsets.ModelViewSet):
             Product.FulfillmentType.CUSTOMIZE_FROM_STOCK,
         ):
             return Response(
-                {'detail': 'Loại sản phẩm không hợp lệ để quản lý tồn kho.'},
+                {'detail': 'Invalid product fulfillment type for stock management.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

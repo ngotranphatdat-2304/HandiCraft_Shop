@@ -3,7 +3,7 @@ from rest_framework.permissions import BasePermission
 
 class CanManageCatalog(BasePermission):
 
-    message = "Bạn không có quyền quản lý danh mục và sản phẩm."
+    message = "You do not have permission to manage categories and products."
 
     def has_permission(self, request, view):
 
@@ -19,7 +19,7 @@ class CanManageCatalog(BasePermission):
 
 class CanUpdateOrderStatus(BasePermission):
 
-    message = "Bạn không có quyền cập nhật trạng thái đơn hàng."
+    message = "You do not have permission to update order statuses."
 
     def has_permission(self, request, view):
         if not request.user.is_authenticated:
@@ -33,7 +33,7 @@ class CanUpdateOrderStatus(BasePermission):
 
 class CanManageCart(BasePermission):
 
-    message = "Bạn không có quyền sử dụng giỏ hàng."
+    message = "You do not have permission to manage the cart."
 
     def has_permission(self, request, view):
 

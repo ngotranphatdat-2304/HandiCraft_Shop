@@ -16,8 +16,8 @@ class Category(models.Model):
 
 class Product(models.Model):
     class FulfillmentType(models.TextChoices):
-        IN_STOCK = 'IN_STOCK', 'Có sẵn'
-        CUSTOMIZE_FROM_STOCK = 'CUSTOMIZE_FROM_STOCK', 'Tùy chỉnh từ mẫu có sẵn'
+        IN_STOCK = 'IN_STOCK', 'In stock'
+        CUSTOMIZE_FROM_STOCK = 'CUSTOMIZE_FROM_STOCK', 'Customized from stock'
 
     id = models.BigAutoField(primary_key=True)
     category = models.ForeignKey(Category, on_delete=models.PROTECT, related_name='products')

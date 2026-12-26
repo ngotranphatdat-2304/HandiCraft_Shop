@@ -37,10 +37,12 @@ class CartTests(APITestCase):
             category=category,
             name="Custom wooden box",
             price=80000,
-            fulfillment_type=Product.FulfillmentType.MADE_TO_ORDER,
+            fulfillment_type=Product.FulfillmentType.CUSTOMIZE_FROM_STOCK,
             lead_time_days=3,
             is_active=True,
         )
+
+        StockItem.objects.create(product=self.custom_product, quantity_available=5)
 
         self.client.force_authenticate(user=self.customer)
 
@@ -67,7 +69,7 @@ class CartTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertIsNone(response.data["id"])
         self.assertEqual(response.data["items"], [])
-        self.assertEqual(response.data["total_price"], "0.00")
+        self.assertEqual(response.data["total_price"], 0)
         self.assertFalse(Cart.objects.filter(user=self.customer).exists())
 
     def test_add_item_and_get_cart(self):
@@ -75,12 +77,12 @@ class CartTests(APITestCase):
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         self.assertEqual(response.data["quantity"], 2)
-        self.assertEqual(response.data["subtotal"], "300000.00")
+        self.assertEqual(response.data["subtotal"], 300000)
 
         cart = self.client.get("/api/cart/")
         self.assertEqual(cart.status_code, status.HTTP_200_OK)
         self.assertEqual(len(cart.data["items"]), 1)
-        self.assertEqual(cart.data["total_price"], "300000.00")
+        self.assertEqual(cart.data["total_price"], 300000)
         self.assertEqual(StockItem.objects.get(product=self.product).quantity_available, 5)
 
     def test_add_same_product_increases_quantity(self):
@@ -106,7 +108,7 @@ class CartTests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(CartItem.objects.get().quantity, 4)
 
-    def test_made_to_order_requires_customization(self):
+    def test_customize_from_stock_requires_customization(self):
         missing = self.add_item(product=self.custom_product)
         self.assertEqual(missing.status_code, status.HTTP_400_BAD_REQUEST)
 
@@ -208,3 +210,36 @@ class CartTests(APITestCase):
         admin = self.client.get("/api/cart/")
         self.assertEqual(admin.status_code, status.HTTP_403_FORBIDDEN)
         self.assertEqual(self.add_item().status_code, status.HTTP_403_FORBIDDEN)
+
+    def test_customized_items_share_stock(self):
+        first = self.add_item(self.custom_product, 3, "Name A")
+        second = self.add_item(self.custom_product, 2, "Name B")
+        self.assertEqual(first.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(second.status_code, status.HTTP_201_CREATED)
+
+        rejected = self.add_item(self.custom_product, 1, "Name C")
+        self.assertEqual(rejected.status_code, status.HTTP_400_BAD_REQUEST)
+        updated = self.client.patch(
+            self.item_url(first.data["id"]), {"quantity": 4}, format="json"
+        )
+        self.assertEqual(updated.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(CartItem.objects.get(id=first.data["id"]).quantity, 3)
+        self.assertEqual(StockItem.objects.get(product=self.custom_product).quantity_available, 5)
+
+    def test_in_stock_product_rejects_customization(self):
+        response = self.add_item(customization_text="Name A")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertFalse(CartItem.objects.exists())
+
+    def test_inactive_product_cannot_be_added_or_updated(self):
+        added = self.add_item()
+        self.assertEqual(added.status_code, status.HTTP_201_CREATED)
+        self.product.is_active = False
+        self.product.save(update_fields=["is_active"])
+
+        self.assertEqual(self.add_item().status_code, status.HTTP_400_BAD_REQUEST)
+        response = self.client.patch(
+            self.item_url(added.data["id"]), {"quantity": 2}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(CartItem.objects.get(id=added.data["id"]).quantity, 1)

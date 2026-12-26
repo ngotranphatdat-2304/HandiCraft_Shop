@@ -14,11 +14,11 @@ class UserManager(BaseUserManager):
         email = email.strip()
 
         if not full_name:
-            raise ValueError("Họ tên không được để trống.")
+            raise ValueError("Full name cannot be blank.")
         if not email:
-            raise ValueError("Email không được để trống.")
+            raise ValueError("Email cannot be blank.")
         if not password:
-            raise ValueError("Mật khẩu không được để trống.")
+            raise ValueError("Password cannot be blank.")
 
         normalized_email = self.normalize_email(email)
 
@@ -37,11 +37,11 @@ class UserManager(BaseUserManager):
         email = email.strip()
 
         if not full_name:
-            raise ValueError("Họ tên không được để trống.")
+            raise ValueError("Full name cannot be blank.")
         if not email:
-            raise ValueError("Email không được để trống.")
+            raise ValueError("Email cannot be blank.")
         if not password:
-            raise ValueError("Mật khẩu không được để trống.")
+            raise ValueError("Password cannot be blank.")
 
         normalized_email = self.normalize_email(email)
         validate_email(normalized_email)
@@ -62,8 +62,8 @@ class UserManager(BaseUserManager):
 class User(AbstractBaseUser):
 
     class Role(models.TextChoices):
-        CUSTOMER = UserRole.CUSTOMER.value, "Khách hàng"
-        ADMIN = UserRole.ADMIN.value, "Quản trị viên"
+        CUSTOMER = UserRole.CUSTOMER.value, "Customer"
+        ADMIN = UserRole.ADMIN.value, "Administrator"
 
     id = models.BigAutoField(primary_key=True)
     full_name = models.CharField(max_length=255)

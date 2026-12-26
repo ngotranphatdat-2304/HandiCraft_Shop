@@ -15,11 +15,12 @@ class HandicraftTestRunner(DiscoverRunner):
         from apps.accounts.models import User
         from apps.catalog.models import Category, Product, StockItem
         from apps.cart.models import Cart, CartItem
+        from apps.orders.models import Order, OrderItem
 
         tables = connection.introspection.table_names()
 
         with connection.schema_editor() as editor:
-            for model in (User, Category, Product, StockItem, Cart, CartItem):
+            for model in (User, Category, Product, StockItem, Cart, CartItem, Order, OrderItem):
                 if model._meta.db_table not in tables:
                     editor.create_model(model)
 

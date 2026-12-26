@@ -88,6 +88,6 @@ class UpdateCartItemSerializer(serializers.Serializer):
     def validate(self, attrs):
         if not attrs:
             raise serializers.ValidationError(
-                "Vui lòng cung cấp dữ liệu cần cập nhật."
+                "Please provide at least one field to update."
             )
         return attrs

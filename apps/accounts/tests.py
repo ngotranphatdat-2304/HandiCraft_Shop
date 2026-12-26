@@ -67,9 +67,10 @@ class AccountsTests(APITestCase):
 
         response = self.client.post("/api/auth/register/", data, format="json")
 
-        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
-        self.assertEqual(response.data["user"]["role"], "CUSTOMER")
-        self.assertEqual(User.objects.get(email=data["email"]).role, "CUSTOMER")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("role", response.data)
+        self.assertEqual(str(response.data["role"][0]), "You cannot specify a role during registration.")
+        self.assertFalse(User.objects.filter(email=data["email"]).exists())
 
     def test_login_and_profile(self):
         user = self.create_customer()
@@ -152,3 +153,16 @@ class AccountsTests(APITestCase):
         profile = self.client.get("/api/auth/profile/")
         self.assertEqual(profile.status_code, status.HTTP_200_OK)
         self.assertEqual(profile.data["role"], "ADMIN")
+
+    def test_domain_permissions_by_role(self):
+        customer = self.create_customer().to_domain_user()
+        admin = User.objects.create_admin(
+            email="admin@example.com", full_name="Test Admin", password=self.password
+        ).to_domain_user()
+
+        self.assertTrue(customer.can_manage_cart())
+        self.assertFalse(customer.can_manage_catalog())
+        self.assertFalse(customer.can_update_order_status())
+        self.assertFalse(admin.can_manage_cart())
+        self.assertTrue(admin.can_manage_catalog())
+        self.assertTrue(admin.can_update_order_status())

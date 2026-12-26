@@ -27,9 +27,9 @@ class User(AbcUser):
         email = email.strip()
 
         if not full_name:
-            raise ValueError("Họ tên không được để trống.")
+            raise ValueError("Full name cannot be blank.")
         if not email:
-            raise ValueError("Email không được để trống.")
+            raise ValueError("Email cannot be blank.")
 
         self.__full_name = full_name
         self.__email = email
