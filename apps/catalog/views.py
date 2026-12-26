@@ -57,9 +57,12 @@ class ProductViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['patch'], url_path='stock', permission_classes=[CanManageCatalog])
     def update_stock(self, request, pk=None):
         product = self.get_object()
-        if product.fulfillment_type != Product.FulfillmentType.IN_STOCK:
+        if product.fulfillment_type not in (
+            Product.FulfillmentType.IN_STOCK,
+            Product.FulfillmentType.CUSTOMIZE_FROM_STOCK,
+        ):
             return Response(
-                {'detail': 'Chỉ sản phẩm có sẵn (IN_STOCK) mới quản lý tồn kho.'},
+                {'detail': 'Loại sản phẩm không hợp lệ để quản lý tồn kho.'},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 

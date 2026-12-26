@@ -38,9 +38,9 @@ class ProductSerializer(serializers.ModelSerializer):
             getattr(self.instance, 'lead_time_days', None),
         )
 
-        if fulfillment_type == Product.FulfillmentType.MADE_TO_ORDER and not lead_time_days:
+        if fulfillment_type == Product.FulfillmentType.CUSTOMIZE_FROM_STOCK and not lead_time_days:
             raise serializers.ValidationError({
-                'lead_time_days': 'Sản phẩm đặt làm bắt buộc phải có số ngày làm dự kiến (> 0).'
+                'lead_time_days': 'Sản phẩm tùy chỉnh từ mẫu có sẵn bắt buộc phải có số ngày làm dự kiến (> 0).'
             })
         if fulfillment_type == Product.FulfillmentType.IN_STOCK and lead_time_days is not None:
             raise serializers.ValidationError({
@@ -50,30 +50,25 @@ class ProductSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        if instance.fulfillment_type == Product.FulfillmentType.IN_STOCK:
-            stock = getattr(instance, 'stock_item', None)
-            data['quantity_available'] = stock.quantity_available if stock else 0
-        else:
-            data['quantity_available'] = None
+        stock = getattr(instance, 'stock_item', None)
+        data['quantity_available'] = stock.quantity_available if stock else 0
         return data
 
     @transaction.atomic
     def create(self, validated_data):
         quantity = validated_data.pop('quantity_available', 0)
         product = Product.objects.create(**validated_data)
-        if product.fulfillment_type == Product.FulfillmentType.IN_STOCK:
-            StockItem.objects.create(product=product, quantity_available=quantity)
+        StockItem.objects.create(product=product, quantity_available=quantity)
         return product
 
     @transaction.atomic
     def update(self, instance, validated_data):
         quantity = validated_data.pop('quantity_available', None)
         product = super().update(instance, validated_data)
-        if product.fulfillment_type == Product.FulfillmentType.IN_STOCK:
-            stock, _ = StockItem.objects.get_or_create(product=product)
-            if quantity is not None:
-                stock.quantity_available = quantity
-                stock.save()
+        stock, _ = StockItem.objects.get_or_create(product=product)
+        if quantity is not None:
+            stock.quantity_available = quantity
+            stock.save()
         return product
 
 

@@ -45,19 +45,21 @@ BEGIN
         (910102, 910012, 'Túi mây đan', 'Sản phẩm đang hết hàng.',
          220000, 'IN_STOCK', NULL, 1),
         (910103, 910013, 'Móc khóa gỗ khắc tên', 'Khách nhập nội dung cần khắc.',
-         80000, 'MADE_TO_ORDER', 3, 1),
+         80000, 'CUSTOMIZE_FROM_STOCK', 3, 1),
         (910104, 910011, 'Ly gốm men trắng', 'Dùng để thử mua vượt tồn.',
          95000, 'IN_STOCK', NULL, 1),
         (910105, 910011, 'Đĩa gốm men nâu', 'Sản phẩm đã ngừng bán.',
          120000, 'IN_STOCK', NULL, 0),
         (910106, 910013, 'Bảng tên gỗ để bàn', 'Làm theo yêu cầu của khách.',
-         180000, 'MADE_TO_ORDER', 5, 1);
+         180000, 'CUSTOMIZE_FROM_STOCK', 5, 1);
 
     INSERT INTO handicraft.stock_items (product_id, quantity_available) VALUES
         (910101, 5),
         (910102, 0),
+        (910103, 10),
         (910104, 1),
-        (910105, 3);
+        (910105, 3),
+        (910106, 5);
 
     INSERT INTO handicraft.carts (id, user_id) VALUES
         (910201, 910001),
@@ -95,9 +97,9 @@ BEGIN
         (910601, 910501, 910101, 'Bình gốm men xanh', 150000, 1,
          'IN_STOCK', NULL, NULL),
         (910602, 910501, 910103, 'Móc khóa gỗ khắc tên', 80000, 1,
-         'MADE_TO_ORDER', 'Khắc tên Mai', 'PENDING'),
+         'CUSTOMIZE_FROM_STOCK', 'Khắc tên Mai', 'PENDING'),
         (910603, 910502, 910106, 'Bảng tên gỗ để bàn', 180000, 1,
-         'MADE_TO_ORDER', 'Khắc chữ Linh', 'IN_PROGRESS'),
+         'CUSTOMIZE_FROM_STOCK', 'Khắc chữ Linh', 'IN_PROGRESS'),
         (910604, 910503, 910104, 'Ly gốm men trắng', 95000, 2,
          'IN_STOCK', NULL, NULL),
         (910605, 910504, 910101, 'Bình gốm men xanh phiên bản cũ', 135000, 2,
